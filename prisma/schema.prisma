@@ -1,0 +1,124 @@
+// Prisma schema para Sistema de Barbearia
+// Baseado na aplicação Java Spring Boot original
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Enums
+enum Role {
+  ADMIN
+  EMPLOYEE
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum PaymentMethod {
+  CASH
+  CREDIT_CARD
+  DEBIT_CARD
+  PIX
+}
+
+// Modelos/Entidades
+model User {
+  id        BigInt   @id @default(autoincrement())
+  username  String   @unique @db.VarChar(50)
+  password  String   @db.VarChar(100)
+  email     String   @unique
+  fullName  String   @map("full_name")
+  role      Role
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model Client {
+  id           BigInt        @id @default(autoincrement())
+  fullName     String        @map("full_name")
+  phone        String?
+  email        String?
+  birthDate    DateTime?     @map("birth_date") @db.Date
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  appointments Appointment[]
+
+  @@map("clients")
+}
+
+model Barber {
+  id           BigInt        @id @default(autoincrement())
+  fullName     String        @map("full_name")
+  startTime    String        @map("start_time")
+  endTime      String        @map("end_time")
+  specialties  String[]      @map("specialties")
+  active       Boolean       @default(true)
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  appointments Appointment[]
+
+  @@map("barbers")
+}
+
+model Service {
+  id               BigInt        @id @default(autoincrement())
+  name             String        @db.VarChar(100)
+  description      String?
+  price            Decimal       @db.Decimal(10, 2)
+  durationMinutes  Int           @map("duration_minutes")
+  active           Boolean       @default(true)
+  createdAt        DateTime      @default(now()) @map("created_at")
+  updatedAt        DateTime      @updatedAt @map("updated_at")
+  appointments     Appointment[]
+
+  @@map("services")
+}
+
+model Appointment {
+  id              BigInt            @id @default(autoincrement())
+  clientId        BigInt            @map("client_id")
+  barberId        BigInt            @map("barber_id")
+  serviceId       BigInt            @map("service_id")
+  appointmentTime DateTime          @map("appointment_time")
+  status          AppointmentStatus @default(SCHEDULED)
+  notes           String?
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @updatedAt @map("updated_at")
+
+  // Relações
+  client  Client    @relation(fields: [clientId], references: [id])
+  barber  Barber    @relation(fields: [barberId], references: [id])
+  service Service   @relation(fields: [serviceId], references: [id])
+  payment Payment?
+
+  @@map("appointments")
+}
+
+model Payment {
+  id            BigInt        @id @default(autoincrement())
+  appointmentId BigInt        @unique @map("appointment_id")
+  amount        Decimal       @db.Decimal(10, 2)
+  method        PaymentMethod
+  paidAt        DateTime?     @map("paid_at")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  // Relação
+  appointment Appointment @relation(fields: [appointmentId], references: [id])
+
+  @@map("payments")
+}

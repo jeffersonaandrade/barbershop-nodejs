@@ -1,0 +1,273 @@
+### Barbershop API Tests
+### Teste da API de Barbearia em Node.js/Fastify
+
+@baseUrl = http://localhost:3000
+@token = SEU_JWT_TOKEN_AQUI
+
+### 1. Health Check
+GET {{baseUrl}}/health
+
+### 2. Raiz da API
+GET {{baseUrl}}/
+
+### 3. Login (obter token)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "senha123"
+}
+
+### 4. Validar Token
+POST {{baseUrl}}/api/auth/validate-token
+Authorization: Bearer {{token}}
+
+### 5. Informações do Usuário
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### ===== CLIENTES =====
+
+### 6. Criar Cliente
+POST {{baseUrl}}/api/clients
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "fullName": "João Silva",
+  "phone": "(11) 99999-9999",
+  "email": "joao@email.com",
+  "birthDate": "1990-05-15"
+}
+
+### 7. Listar Clientes
+GET {{baseUrl}}/api/clients?page=1&pageSize=10
+Authorization: Bearer {{token}}
+
+### 8. Buscar Cliente por ID
+GET {{baseUrl}}/api/clients/1
+Authorization: Bearer {{token}}
+
+### 9. Buscar Clientes por Nome
+GET {{baseUrl}}/api/clients?search=João
+Authorization: Bearer {{token}}
+
+### 10. Atualizar Cliente
+PUT {{baseUrl}}/api/clients/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "fullName": "João Santos Silva",
+  "phone": "(11) 88888-8888"
+}
+
+### ===== BARBEIROS =====
+
+### 11. Criar Barbeiro
+POST {{baseUrl}}/api/barbers
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "fullName": "Pedro Santos",
+  "startTime": "08:00",
+  "endTime": "18:00",
+  "specialties": ["Corte Tradicional", "Barba", "Bigode"]
+}
+
+### 12. Listar Barbeiros
+GET {{baseUrl}}/api/barbers?page=1&pageSize=10
+Authorization: Bearer {{token}}
+
+### 13. Buscar Barbeiro por ID
+GET {{baseUrl}}/api/barbers/1
+Authorization: Bearer {{token}}
+
+### 14. Agenda do Barbeiro
+GET {{baseUrl}}/api/barbers/1/schedule?date=2025-09-01
+Authorization: Bearer {{token}}
+
+### 15. Barbeiros por Especialidade
+GET {{baseUrl}}/api/barbers/specialty/Corte%20Tradicional
+Authorization: Bearer {{token}}
+
+### 16. Barbeiros Disponíveis
+GET {{baseUrl}}/api/barbers/available?datetime=2025-09-01T10:00:00.000Z&serviceId=1
+Authorization: Bearer {{token}}
+
+### 16. Atualizar Barbeiro
+PUT {{baseUrl}}/api/barbers/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "specialties": ["Corte Moderno", "Barba", "Design Sobrancelha"]
+}
+
+### ===== SERVIÇOS =====
+
+### 17. Criar Serviço
+POST {{baseUrl}}/api/services
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Corte de Cabelo",
+  "description": "Corte tradicional masculino",
+  "price": 25.00,
+  "durationMinutes": 30
+}
+
+### 18. Listar Serviços
+GET {{baseUrl}}/api/services?page=1&pageSize=10
+Authorization: Bearer {{token}}
+
+### 19. Buscar Serviço por ID
+GET {{baseUrl}}/api/services/1
+Authorization: Bearer {{token}}
+
+### 20. Buscar Serviços por Preço
+GET {{baseUrl}}/api/services?minPrice=20&maxPrice=50
+Authorization: Bearer {{token}}
+
+### 21. Serviços Populares
+GET {{baseUrl}}/api/services/popular?limit=5
+Authorization: Bearer {{token}}
+
+### 22. Ativar/Desativar Serviço
+PATCH {{baseUrl}}/api/services/1/toggle-status
+Authorization: Bearer {{token}}
+
+### ===== AGENDAMENTOS =====
+
+### 23. Criar Agendamento
+POST {{baseUrl}}/api/appointments
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "clientId": 1,
+  "barberId": 1,
+  "serviceId": 1,
+  "appointmentTime": "2025-09-01T10:00:00.000Z",
+  "notes": "Cliente prefere corte mais baixo nas laterais"
+}
+
+### 24. Listar Agendamentos
+GET {{baseUrl}}/api/appointments?page=1&pageSize=10
+Authorization: Bearer {{token}}
+
+### 25. Agendamentos por Status
+GET {{baseUrl}}/api/appointments?status=SCHEDULED
+Authorization: Bearer {{token}}
+
+### 26. Agendamentos por Barbeiro
+GET {{baseUrl}}/api/appointments?barberId=1
+Authorization: Bearer {{token}}
+
+### 27. Agendamentos por Data
+GET {{baseUrl}}/api/appointments?date=2025-09-01
+Authorization: Bearer {{token}}
+
+### 28. Agendamentos de Hoje
+GET {{baseUrl}}/api/appointments/today
+Authorization: Bearer {{token}}
+
+### 29. Próximos Agendamentos
+GET {{baseUrl}}/api/appointments/upcoming?limit=5
+Authorization: Bearer {{token}}
+
+### 30. Agendamentos por Período
+GET {{baseUrl}}/api/appointments/range?startDate=2025-09-01&endDate=2025-09-07
+Authorization: Bearer {{token}}
+
+### 31. Buscar Agendamento por ID
+GET {{baseUrl}}/api/appointments/1
+Authorization: Bearer {{token}}
+
+### 32. Atualizar Status do Agendamento
+PATCH {{baseUrl}}/api/appointments/1/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "status": "CONFIRMED"
+}
+
+### 33. Reagendar Agendamento
+PUT {{baseUrl}}/api/appointments/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "appointmentTime": "2025-09-01T14:00:00.000Z",
+  "notes": "Reagendado a pedido do cliente"
+}
+
+### 34. Cancelar Agendamento
+PATCH {{baseUrl}}/api/appointments/1/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "status": "CANCELLED"
+}
+
+### ===== FLUXO COMPLETO =====
+
+### 35. Fluxo: Criar Cliente + Barbeiro + Serviço + Agendamento
+POST {{baseUrl}}/api/clients
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "fullName": "Maria Oliveira",
+  "phone": "(11) 77777-7777",
+  "email": "maria@email.com"
+}
+
+###
+POST {{baseUrl}}/api/barbers
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "fullName": "Carlos Barbeiro",
+  "startTime": "09:00",
+  "endTime": "19:00",
+  "specialties": ["Corte Feminino", "Escova", "Hidratação"]
+}
+
+###
+POST {{baseUrl}}/api/services
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Corte + Escova",
+  "description": "Corte feminino com escova modeladora",
+  "price": 45.00,
+  "durationMinutes": 60
+}
+
+###
+POST {{baseUrl}}/api/appointments
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "clientId": 2,
+  "barberId": 2,
+  "serviceId": 2,
+  "appointmentTime": "2025-09-02T15:00:00.000Z",
+  "notes": "Primeira vez na barbearia"
+}
+
+### ===== DOCUMENTAÇÃO =====
+
+### 36. Swagger/OpenAPI
+GET {{baseUrl}}/docs
+
+
